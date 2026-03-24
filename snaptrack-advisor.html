@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snap Track — Product Selector & Cost Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #003da6;
+    --teal-dark: #002d7a;
+    --teal-light: #6da9dc;
+    --teal-pale: #EEF3FF;
+    --charcoal: #222d65;
+    --slate: #3D4456;
+    --mid: #6B7280;
+    --light: #F4F7F7;
+    --white: #FFFFFF;
+    --green: #16A34A;
+    --green-pale: #DCFCE7;
+    --amber: #D97706;
+    --amber-pale: #FEF3C7;
+    --border: #D1D9D9;
+    --shadow: 0 4px 24px rgba(0,61,166,0.10);
+    --shadow-lg: 0 12px 48px rgba(0,61,166,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--charcoal);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-text {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+
+  .logo-text span {
+    color: var(--teal-light);
+  }
+
+  .logo-badge {
+    background: var(--teal);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .header-tagline {
+    font-size: 12px;
+    color: #8B95A8;
+    letter-spacing: 0.5px;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #222d65 0%, #2a3570 50%, #003da6 100%);
+    padding: 56px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(109,169,220,0.15) 0%, transparent 70%);
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 48px;
+    letter-spacing: -0.5px;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 span { color: var(--teal-light); }
+
+  .hero p {
+    font-size: 16px;
+    color: #9EAFC0;
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 4px;
+    display: inline-flex;
+  }
+
+  .tab-btn {
+    padding: 10px 28px;
+    border: none;
+    background: transparent;
+    color: #9EAFC0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .tab-btn.active {
+    background: var(--teal);
+    color: white;
+    box-shadow: 0 2px 8px rgba(0,61,166,0.4);
+  }
+
+  .tab-btn:hover:not(.active) {
+    color: white;
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.3px;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    color: var(--mid);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(0,61,166,0.06);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--teal-pale);
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  /* FORM ELEMENTS */
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+
+  .field label .hint {
+    font-weight: 400;
+    color: var(--mid);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,61,166,0.12);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23657D8B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* TOGGLE SWITCHES */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label {
+    font-size: 14px;
+    color: var(--slate);
+    font-weight: 500;
+  }
+
+  .toggle-sub {
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 2px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 18px; width: 18px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle input:checked + .toggle-slider { background: var(--teal); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+  /* CALCULATE BUTTON */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(0,61,166,0.3);
+  }
+
+  .calc-btn:hover {
+    background: var(--teal-dark);
+    box-shadow: 0 6px 20px rgba(0,61,166,0.4);
+    transform: translateY(-1px);
+  }
+
+  .calc-btn:active { transform: translateY(0); }
+
+  /* RESULTS */
+  .results-area {
+    margin-top: 28px;
+    animation: slideUp 0.35s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SAVINGS HERO */
+  .savings-hero {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+    border-radius: 14px;
+    padding: 32px 36px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .savings-main .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+
+  .savings-amount {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 56px;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: white;
+  }
+
+  .savings-pct {
+    font-size: 18px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .savings-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 14px 20px;
+    min-width: 120px;
+  }
+
+  .stat-value {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* BREAKDOWN TABLE */
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .breakdown-table th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mid);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .breakdown-table th:not(:first-child) { text-align: right; }
+
+  .breakdown-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--light);
+    color: var(--slate);
+  }
+
+  .breakdown-table td:not(:first-child) {
+    text-align: right;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+
+  .breakdown-table tr.total-row td {
+    font-weight: 700;
+    color: var(--charcoal);
+    border-top: 2px solid var(--border);
+    border-bottom: none;
+    font-size: 15px;
+  }
+
+  .breakdown-table tr.total-row td:not(:first-child) {
+    font-size: 14px;
+  }
+
+  .savings-cell {
+    color: var(--green) !important;
+    font-weight: 700 !important;
+  }
+
+  /* BAR COMPARISON */
+  .bar-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .bar-item { }
+
+  .bar-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--mid);
+    margin-bottom: 6px;
+  }
+
+  .bar-amount {
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .bar-track {
+    height: 10px;
+    background: var(--light);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .bar-fill.snap { background: var(--teal); }
+  .bar-fill.alt { background: var(--amber); }
+
+  /* COST PER FOOT */
+  .cpf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .cpf-row:last-child { border-bottom: none; }
+
+  .cpf-label {
+    font-size: 13px;
+    color: var(--slate);
+    font-weight: 500;
+  }
+
+  .cpf-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* SELECTOR STYLES */
+  .selector-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .question-stack .field { margin-bottom: 14px; }
+
+  .rec-card {
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--teal);
+    animation: slideUp 0.35s ease;
+  }
+
+  .rec-header {
+    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    padding: 24px 28px;
+    color: white;
+  }
+
+  .rec-header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 6px;
+  }
+
+  .rec-header h3 {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+
+  .rec-header .sub {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+
+  .rec-body {
+    padding: 24px 28px;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .spec-row:last-child { border-bottom: none; }
+
+  .spec-key {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--mid);
+    flex-basis: 40%;
+  }
+
+  .spec-val {
+    font-size: 14px;
+    color: var(--charcoal);
+    font-weight: 500;
+    text-align: right;
+    flex-basis: 58%;
+  }
+
+  .rec-alerts {
+    margin-top: 16px;
+  }
+
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .alert.info {
+    background: var(--teal-pale);
+    color: var(--teal-dark);
+    border-left: 3px solid var(--teal);
+  }
+
+  .alert.warn {
+    background: var(--amber-pale);
+    color: #92400E;
+    border-left: 3px solid var(--amber);
+  }
+
+  .alert.success {
+    background: var(--green-pale);
+    color: #14532D;
+    border-left: 3px solid var(--green);
+  }
+
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .placeholder-rec {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 48px 32px;
+    text-align: center;
+    border: 2px dashed var(--border);
+    color: var(--mid);
+  }
+
+  .placeholder-rec .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .placeholder-rec p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* CTA FOOTER */
+  .cta-strip {
+    background: var(--charcoal);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .cta-strip .text h4 {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.2px;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .cta-strip .text p {
+    font-size: 13px;
+    color: #8B95A8;
+  }
+
+  .cta-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 28px;
+    font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .cta-btn:hover { background: var(--teal-light); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    font-size: 11px;
+    color: var(--mid);
+    line-height: 1.5;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: var(--light);
+    border-radius: 6px;
+    border-left: 3px solid var(--border);
+  }
+
+  /* LABOR BREAKDOWN EXPANDABLE */
+  .labor-expand-btn {
+    background: transparent;
+    border: 1.5px solid var(--teal);
+    color: var(--teal);
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 16px 0 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .labor-expand-btn:hover {
+    background: var(--teal-pale);
+  }
+
+  .labor-expand-btn .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+  }
+
+  .labor-expand-btn.open .arrow {
+    transform: rotate(180deg);
+  }
+
+  .labor-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .labor-detail.open {
+    max-height: 800px;
+  }
+
+  .labor-detail-inner {
+    padding-top: 16px;
+  }
+
+  .task-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--light);
+    font-size: 13px;
+  }
+
+  .task-row:last-child { border-bottom: none; }
+
+  .task-name {
+    color: var(--slate);
+    flex: 1;
+  }
+
+  .task-hrs {
+    font-family: 'Inter', sans-serif;
+    color: var(--green);
+    font-weight: 600;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* SCHEDULE CARD */
+  .schedule-card {
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    border: 1.5px solid #BAE6FD;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .schedule-card .title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #0369A1;
+    margin-bottom: 8px;
+  }
+
+  .schedule-card .value {
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.3px;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+
+  .schedule-card .sub {
+    font-size: 12px;
+    color: var(--mid);
+  }
+
+  /* LIFECYCLE CARD */
+  .lifecycle-card {
+    background: var(--green-pale);
+    border: 1.5px solid var(--green);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .lifecycle-card .title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #14532D;
+    margin-bottom: 12px;
+  }
+
+  .lifecycle-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  .lifecycle-label { color: var(--slate); }
+  .lifecycle-value { 
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  .lifecycle-total {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 2px solid var(--green);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* STRUCTURAL BENEFIT */
+  .structural-note {
+    background: var(--teal-pale);
+    border-left: 3px solid var(--teal);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--teal-dark);
+  }
+
+  .structural-note strong {
+    font-weight: 600;
+  }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* TABLE SCROLL WRAPPER (for mobile) */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 800px) {
+    header { padding: 0 20px; }
+    .hero { padding: 36px 20px 32px; }
+    .hero h1 { font-size: 36px; }
+    .main { padding: 24px 20px 60px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .selector-grid { grid-template-columns: 1fr; }
+    .savings-hero { flex-direction: column; }
+    .savings-amount { font-size: 48px; }
+    .bar-compare { grid-template-columns: 1fr; }
+    .cta-strip { flex-direction: column; text-align: center; }
+    .breakdown-table { min-width: 480px; }
+    .breakdown-table th, .breakdown-table td { padding: 10px 10px; font-size: 12px; }
+    .savings-stats { justify-content: center; }
+    .stat-item { min-width: 90px; padding: 10px 14px; }
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 28px; }
+    .savings-amount { font-size: 36px; }
+    .stat-value { font-size: 24px; }
+    .tab-btn { padding: 8px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-text">TechLine <span>Toolkit</span></div>
+  </div>
+  <a href="/tools/" class="header-tagline" style="text-decoration:none; color:#6da9dc;">← Back to Tools</a>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="section-label">Decision Support Tool</div>
+    <h1>Snap<span>Track</span><br>Advisor</h1>
+    <p>Find the right Snap Track configuration for any project — and see exactly how much you save compared to conduit or bolted channel.</p>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('selector', this)">Product Selector</button>
+      <button class="tab-btn" onclick="switchTab('calculator', this)">Cost Calculator</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- =================== PRODUCT SELECTOR PANEL =================== -->
+  <div id="panel-selector" class="panel active">
+    <div class="section-label">Step 1</div>
+    <div class="section-title">Tell Us About Your Project</div>
+    <div class="section-sub">Answer a few questions and we'll recommend the right Snap Track product for your application.</div>
+
+    <div class="selector-grid">
+      <div class="question-stack">
+        <div class="card">
+          <div class="card-title">Project Parameters</div>
+
+          <div class="field">
+            <label>Installation Environment</label>
+            <select id="s-environment" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="indoor">Indoor / Protected</option>
+              <option value="outdoor">Outdoor / Exposed</option>
+              <option value="coastal">Coastal / High Humidity</option>
+              <option value="chemical">Chemical / Corrosive</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Cable Types <span class="hint">(select primary)</span></label>
+            <select id="s-cabletype" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="instrument">Instrument / Signal Cables</option>
+              <option value="control">Control Cables</option>
+              <option value="power">Power Cables (≤2000V)</option>
+              <option value="mv">Medium Voltage (>2000V)</option>
+              <option value="mixed">Mixed (Power + Signal)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Number of Cables in Tray</label>
+            <select id="s-cablecount" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="1">1 cable</option>
+              <option value="few">2–5 cables</option>
+              <option value="several">6–15 cables</option>
+              <option value="many">16+ cables</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Largest Cable OD <span class="hint">(approximate)</span></label>
+            <select id="s-cableod" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="xs">Under 0.5"</option>
+              <option value="sm">0.5" – 0.75"</option>
+              <option value="md">0.75" – 1.25"</option>
+              <option value="lg">Over 1.25"</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Circuit Amperage (highest circuit)</label>
+            <select id="s-amperage" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="low">≤ 100A (Signal / Control)</option>
+              <option value="med">101A – 600A</option>
+              <option value="high">601A – 1000A</option>
+              <option value="veryhigh">Over 1000A</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Are separate power & signal cables present?</label>
+            <select id="s-mixedpower" onchange="runSelector()">
+              <option value="">— Select —</option>
+              <option value="no">No — single cable type</option>
+              <option value="yes">Yes — need separation</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RECOMMENDATION OUTPUT -->
+      <div id="rec-output">
+        <div class="placeholder-rec">
+          <div class="icon">⚡</div>
+          <p>Complete the project parameters on the left and your Snap Track recommendation will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== CALCULATOR PANEL =================== -->
+  <div id="panel-calculator" class="panel">
+    <div class="section-label">Cost Comparison</div>
+    <div class="section-title">Snap Track vs. The Alternative</div>
+    <div class="section-sub">Enter your project footage and compare total installed cost against rigid conduit or bolted channel.</div>
+
+    <div class="grid-2" style="align-items:start; gap:24px;">
+
+      <!-- LEFT: INPUTS -->
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title">Project Footage</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>2" Tray <span class="hint">feet</span></label>
+              <input type="number" id="c-ft2" value="0" min="0" oninput="runCalc()">
+            </div>
+            <div class="field">
+              <label>4" Tray <span class="hint">feet</span></label>
+              <input type="number" id="c-ft4" value="1000" min="0" oninput="runCalc()">
+            </div>
+            <div class="field">
+              <label>6" Tray <span class="hint">feet</span></label>
+              <input type="number" id="c-ft6" value="0" min="0" oninput="runCalc()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title">Compare Against</div>
+          <div class="field">
+            <label>Alternative System</label>
+            <select id="c-alt" onchange="runCalc()">
+              <option value="conduit">Rigid Conduit (RGS)</option>
+              <option value="channel">Bolted Channel</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Labor Rate <span class="hint">$/hr</span></label>
+            <input type="number" id="c-labor" value="85" min="20" max="200" step="5" oninput="runCalc()">
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title">Schedule Impact (Optional)</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Crew Size <span class="hint">electricians</span></label>
+              <input type="number" id="c-crew" value="4" min="1" max="20" step="1" oninput="runCalc()">
+            </div>
+            <div class="field">
+              <label>Hours/Day <span class="hint">per person</span></label>
+              <input type="number" id="c-hrsday" value="8" min="6" max="12" step="0.5" oninput="runCalc()">
+            </div>
+          </div>
+          <div class="field">
+            <label>Owner Revenue Rate <span class="hint">$/day (optional)</span></label>
+            <input type="number" id="c-revenue" value="0" min="0" max="500000" step="1000" oninput="runCalc()" placeholder="Leave 0 to hide">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Include in Calculation</div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Splices</div>
+              <div class="toggle-sub">1 per every 20 ft</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="c-splices" checked onchange="runCalc()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Fittings / Elbows</div>
+              <div class="toggle-sub">3 per 100 ft average</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="c-elbows" checked onchange="runCalc()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Support Hardware</div>
+              <div class="toggle-sub">Every 12 ft (ST) / 8 ft (alt)</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="c-supports" checked onchange="runCalc()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">10-Year Lifecycle Savings</div>
+              <div class="toggle-sub">Maintenance & modifications</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="c-lifecycle" onchange="runCalc()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: RESULTS -->
+      <div id="calc-results">
+        <!-- populated by JS -->
+      </div>
+
+    </div>
+
+    <div class="disclaimer">
+      ⓘ <strong>Methodology:</strong> Material costs derived from TechLine internal baseline rates for each product category. Labor rates are adjustable (default $85/hr fully burdened). Task-level labor hours based on field studies comparing installation methods. EGC elimination savings reflect material and labor for separate ground conductor runs. Lifecycle estimates based on typical 10-year maintenance, modification, and cable addition frequency per 1,000 LF installed. Structural dead load comparisons based on published weight-per-foot data. All figures are baseline estimates — actual project costs will vary. Contact TechLine for formal quotes with project-specific pricing.
+    </div>
+  </div>
+
+</div>
+
+<!-- CTA always visible -->
+<div class="main" style="padding-top:0; padding-bottom:40px;">
+  <div class="cta-strip">
+    <div class="text">
+      <h4>Ready to Specify Snap Track?</h4>
+      <p>Contact TechLine for product samples, formal quotes, and engineering support.</p>
+    </div>
+    <button class="cta-btn" onclick="window.open('https://www.techlinemfg.com','_blank')">Contact TechLine →</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(tab, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  el.classList.add('active');
+}
+
+// ============================================================
+// PRODUCT SELECTOR LOGIC
+// ============================================================
+function runSelector() {
+  const env = document.getElementById('s-environment').value;
+  const cableType = document.getElementById('s-cabletype').value;
+  const cableCount = document.getElementById('s-cablecount').value;
+  const cableOD = document.getElementById('s-cableod').value;
+  const amp = document.getElementById('s-amperage').value;
+  const mixed = document.getElementById('s-mixedpower').value;
+
+  const filledCount = [env, cableType, cableCount, cableOD, amp, mixed].filter(Boolean).length;
+  if (filledCount < 3) return;
+
+  // Determine recommended width
+  let width = '4"';
+  let widthReason = '';
+
+  if (cableOD === 'lg' || cableCount === 'many') {
+    width = '6"';
+    widthReason = 'based on cable diameter/count';
+  } else if (cableOD === 'xs' && cableCount === '1') {
+    width = '2"';
+    widthReason = 'compact single-cable run';
+  } else if (cableOD === 'md' || cableCount === 'several') {
+    width = '4"';
+    widthReason = 'optimal for your cable count and size';
+  } else {
+    width = '4"';
+    widthReason = 'standard recommendation';
+  }
+
+  // Material is always 6063-T6 Marine Grade Aluminum
+  let material = '6063-T6 Marine Grade Aluminum';
+  let materialCode = 'AL';
+  let materialReason = 'Excellent corrosion resistance for all environments';
+
+  if (env === 'chemical') {
+    materialReason = 'Marine-grade aluminum with excellent chemical resistance. Consider protective coatings for extreme exposures.';
+  } else if (env === 'coastal') {
+    materialReason = 'Marine-grade aluminum formulation ideal for salt air and high humidity';
+  } else if (env === 'outdoor') {
+    materialReason = 'Marine-grade aluminum provides superior outdoor corrosion resistance';
+  } else if (env === 'indoor') {
+    materialReason = 'Cost-effective and durable for protected environments';
+  }
+
+  // Determine EGC suitability
+  let egcNote = '';
+  if (amp === 'low') egcNote = 'Suitable as EGC (up to 600A on 2" tray)';
+  else if (amp === 'med') egcNote = width === '2"' ? 'Use 4" or 6" tray as EGC up to 600A' : 'Suitable as EGC (4"/6" rated to 1000A)';
+  else if (amp === 'high') egcNote = '4" or 6" tray suitable as EGC to 1000A';
+  else if (amp === 'veryhigh') egcNote = 'Separate EGC conductor required — tray rated to 1000A max';
+
+  // Determine span / support
+  const widthNum = parseInt(width);
+  let span = '18\'';
+  if (width === '2"') span = '12\'–16\' (load dependent)';
+  if (width === '6"') span = '18\'–20\'';
+
+  // Thermal expansion
+  let thermalNote = '';
+  if (env === 'outdoor') thermalNote = 'Install thermal expansion splices every 65 ft (Delta T ≈ 100°F per NEMA VE-2)';
+
+  // Cover recommendation
+  let coverRec = '';
+  if (env === 'outdoor' || env === 'chemical') coverRec = 'Covers strongly recommended — secure with Band-It straps';
+
+  // Divider recommendation
+  let dividerRec = mixed === 'yes' ? 'Install divider strips (STDS) to separate power and signal cables' : '';
+
+  // Build part number
+  const widthMap = {'2"':'2', '4"':'4', '6"':'6'};
+  const partNum = `STC-${widthMap[width]}-2-${materialCode}`;
+
+  // Alerts array
+  const alerts = [];
+  if (egcNote) alerts.push({type: egcNote.includes('required') ? 'warn' : 'success', icon: egcNote.includes('required') ? '⚠️' : '✅', text: egcNote});
+  if (thermalNote) alerts.push({type: 'info', icon: '🌡️', text: thermalNote});
+  if (coverRec) alerts.push({type: 'info', icon: '🛡️', text: coverRec});
+  if (dividerRec) alerts.push({type: 'warn', icon: '⚡', text: dividerRec});
+  if (cableType === 'mv') alerts.push({type: 'warn', icon: '⚠️', text: 'Medium voltage cables: verify NEC 392.10(B)(2) — Type MV cable required. Consult engineer.'});
+
+  // Build "Why this recommendation" rationale
+  const reasons = [];
+  if (cableOD === 'lg') reasons.push(`Cable OD over 1.25" requires the wider ${width} tray for proper fill and bend radius.`);
+  else if (cableCount === 'many') reasons.push(`16+ cables require ${width} tray width for NEC fill compliance.`);
+  else if (cableOD === 'xs' && cableCount === '1') reasons.push('Single small-diameter cable is best served by the compact 2" profile — lower material cost, lighter weight.');
+  else if (cableOD === 'md') reasons.push(`Cables in the 0.75"–1.25" range fit well in ${width} tray with room for future additions.`);
+  else if (cableCount === 'several') reasons.push(`6–15 cables fit cleanly in ${width} tray while maintaining accessible cable management.`);
+  if (env === 'coastal' || env === 'chemical') reasons.push(`${env === 'coastal' ? 'Salt air exposure' : 'Chemical/corrosive environment'} makes marine-grade aluminum the clear choice — no painting, no galvanic concerns with aluminum fittings.`);
+  if (amp !== 'veryhigh' && width !== '2"') reasons.push('Snap Track serves as the equipment grounding conductor, eliminating a separate ground wire run.');
+  if (mixed === 'yes') reasons.push('Power and signal cables in the same run require physical separation — divider strips maintain NEC spacing without a second tray.');
+
+  // Build accessories / BOM list
+  const accessories = [];
+  accessories.push({item: `Snap Track ${width} Tray`, part: partNum, note: '20 ft extrusions'});
+  accessories.push({item: `Splice Connectors`, part: `STS-${widthMap[width]}`, note: '1 per joint (every 20 ft)'});
+  if (env === 'outdoor' || env === 'chemical') accessories.push({item: 'Tray Covers', part: `STCVR-${widthMap[width]}`, note: 'Secure with Band-It straps'});
+  if (env === 'outdoor') accessories.push({item: 'Thermal Expansion Splices', part: `STEX-${widthMap[width]}`, note: 'Every 65 ft for outdoor runs'});
+  if (mixed === 'yes') accessories.push({item: 'Divider Strips', part: 'STDS', note: 'Power/signal separation'});
+  accessories.push({item: 'Support Clamps', part: `STSC-${widthMap[width]}`, note: `Every ${span}`});
+
+  const html = `
+    <div class="rec-card">
+      <div class="rec-header">
+        <div class="eyebrow">Recommended Product</div>
+        <h3>Snap Track ${width}<br>Marine Grade Aluminum</h3>
+        <div class="sub">Part No. ${partNum} — ${widthReason}</div>
+      </div>
+      <div class="rec-body">
+        <div class="spec-row">
+          <div class="spec-key">Tray Width</div>
+          <div class="spec-val">${width} Ventilated Channel</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">Material</div>
+          <div class="spec-val">${material}</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">Material Rationale</div>
+          <div class="spec-val">${materialReason}</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">Max Support Span</div>
+          <div class="spec-val">${span}</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">UL Classification</div>
+          <div class="spec-val">EGC Suitable — File E249472</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">NEC Reference</div>
+          <div class="spec-val">Article 392 / NEMA VE-1</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key">Tray Length</div>
+          <div class="spec-val">20 ft standard extrusions</div>
+        </div>
+
+        ${reasons.length ? `
+        <div style="margin-top:16px; padding:14px 16px; background:var(--light); border-radius:8px; border-left:3px solid var(--teal);">
+          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--teal-dark); margin-bottom:8px;">Why This Recommendation</div>
+          ${reasons.map(r => `<div style="font-size:13px; color:var(--slate); line-height:1.5; margin-bottom:6px;">${r}</div>`).join('')}
+        </div>` : ''}
+
+        <div style="margin-top:16px;">
+          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--teal-dark); margin-bottom:10px;">What You'll Need</div>
+          ${accessories.map(a => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--light); font-size:13px;">
+              <div>
+                <span style="font-weight:500; color:var(--charcoal);">${a.item}</span>
+                <span style="color:var(--mid); margin-left:6px; font-size:11px;">${a.note}</span>
+              </div>
+              <span style="font-family:'Inter',sans-serif; font-size:12px; color:var(--teal-dark);">${a.part}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        ${alerts.length ? `
+        <div class="rec-alerts" style="margin-top:16px;">
+          ${alerts.map(a => `
+            <div class="alert ${a.type}">
+              <span class="alert-icon">${a.icon}</span>
+              <span>${a.text}</span>
+            </div>
+          `).join('')}
+        </div>` : ''}
+
+        <button class="calc-btn" style="margin-top:20px; font-size:16px;" onclick="switchTabWithRef('calculator')">
+          Calculate Cost Savings →
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('rec-output').innerHTML = html;
+}
+
+function switchTabWithRef(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+}
+
+// ============================================================
+// CALCULATOR LOGIC
+// ============================================================
+
+// Pricing data
+const SNAP = {
+  track:   {2: 5.04,  4: 7.20,  6: 8.00},
+  splice:  {2: 1.05,  4: 1.30,  6: 1.55},
+  elbow:   {2: 2.70,  4: 2.95,  6: 3.20},
+  support: {2: 2.86,  4: 3.18,  6: 3.91},
+  labor:   {2: 0.18,  4: 0.22,  6: 0.25},
+  span:    {2: 12,    4: 12,    6: 12}
+};
+
+const CONDUIT = {
+  track:   {2: 2.48,  4: 4.20,  6: 6.50},
+  fitting: {2: 1.92,  4: 2.80,  6: 3.50},
+  support: {2: 3.13,  4: 3.50,  6: 4.00},
+  labor:   {2: 0.30,  4: 0.35,  6: 0.40},
+  span:    {2: 8,     4: 8,     6: 8}
+};
+
+const CHANNEL = {
+  track:   {2: 4.70,  4: 5.45,  6: 6.80},
+  elbow:   {2: 1.05,  4: 1.05,  6: 1.05},
+  support: {2: 3.70,  4: 4.00,  6: 4.50},
+  labor:   {2: 0.28,  4: 0.28,  6: 0.30},
+  span:    {2: 8,     4: 8,     6: 8}
+};
+
+function fmt(n) {
+  return n < 0 ? '-$' + Math.abs(Math.round(n)).toLocaleString() : '$' + Math.round(n).toLocaleString();
+}
+
+function runCalc() {
+  const ft2 = parseFloat(document.getElementById('c-ft2').value) || 0;
+  const ft4 = parseFloat(document.getElementById('c-ft4').value) || 0;
+  const ft6 = parseFloat(document.getElementById('c-ft6').value) || 0;
+  const totalFt = ft2 + ft4 + ft6;
+  const labor = parseFloat(document.getElementById('c-labor').value) || 85;
+  const crew = parseFloat(document.getElementById('c-crew').value) || 4;
+  const hrsDay = parseFloat(document.getElementById('c-hrsday').value) || 8;
+  const revenue = parseFloat(document.getElementById('c-revenue').value) || 0;
+  const alt = document.getElementById('c-alt').value;
+  const incSplices = document.getElementById('c-splices').checked;
+  const incElbows = document.getElementById('c-elbows').checked;
+  const incSupports = document.getElementById('c-supports').checked;
+  const incLifecycle = document.getElementById('c-lifecycle').checked;
+
+  if (totalFt === 0) {
+    document.getElementById('calc-results').innerHTML = `
+      <div class="placeholder-rec" style="padding:48px 24px;">
+        <div class="icon">📐</div>
+        <p>Enter your project footage on the left to see the cost comparison.</p>
+      </div>`;
+    return;
+  }
+
+  // Task-level labor breakdown (hours per 1000 LF) — adapted per alternative
+  const conduitTasks = [
+    { name: 'Layout & Measurement', alt: 8, snaptrack: 8 },
+    { name: 'Material Handling & Staging', alt: 6, snaptrack: 4 },
+    { name: 'Assembly (Threading vs Push-Pin)', alt: 45, snaptrack: 18 },
+    { name: 'Support Installation', alt: 18, snaptrack: 12 },
+    { name: 'Cable Pulling & Installation', alt: 41, snaptrack: 15 },
+    { name: 'Inspection & Touch-Up', alt: 8, snaptrack: 4 },
+    { name: 'Grounding/Bonding', alt: 6, snaptrack: 3 }
+  ];
+  const channelTasks = [
+    { name: 'Layout & Measurement', alt: 8, snaptrack: 8 },
+    { name: 'Material Handling & Staging', alt: 5, snaptrack: 4 },
+    { name: 'Assembly (Bolting vs Push-Pin)', alt: 32, snaptrack: 18 },
+    { name: 'Support Installation', alt: 16, snaptrack: 12 },
+    { name: 'Cable Laying & Securing', alt: 22, snaptrack: 15 },
+    { name: 'Inspection & Touch-Up', alt: 6, snaptrack: 4 },
+    { name: 'Grounding/Bonding', alt: 5, snaptrack: 3 }
+  ];
+  const tasks = alt === 'conduit' ? conduitTasks : channelTasks;
+
+  const totalTaskHrs = {
+    alt: tasks.reduce((sum, t) => sum + t.alt, 0),
+    snaptrack: tasks.reduce((sum, t) => sum + t.snaptrack, 0)
+  };
+
+  // SNAP TRACK
+  let snMat = (ft2 * SNAP.track[2]) + (ft4 * SNAP.track[4]) + (ft6 * SNAP.track[6]);
+  if (incSplices) snMat += (ft2/20 * 25) + (ft4/20 * 27) + (ft6/20 * 30);
+  if (incElbows) snMat += (ft2/100*3 * 90) + (ft4/100*3 * 110) + (ft6/100*3 * 130);
+  if (incSupports) snMat += (ft2/SNAP.span[2] * SNAP.support[2] * SNAP.span[2]) + (ft4/SNAP.span[4] * SNAP.support[4] * SNAP.span[4]) + (ft6/SNAP.span[6] * SNAP.support[6] * SNAP.span[6]);
+
+  const snInstallHrs = (ft2 * SNAP.labor[2]) + (ft4 * SNAP.labor[4]) + (ft6 * SNAP.labor[6]);
+  const snSupportHrs = incSupports ? ((ft2/12) + (ft4/12) + (ft6/12)) * 0.5 : 0;
+  const snLaborCost = (snInstallHrs + snSupportHrs) * labor;
+  const snTotal = snMat + snLaborCost;
+
+  // ALTERNATIVE
+  const altData = alt === 'conduit' ? CONDUIT : CHANNEL;
+  const altLabel = alt === 'conduit' ? 'Rigid Conduit' : 'Bolted Channel';
+
+  let altMat = (ft2 * altData.track[2]) + (ft4 * altData.track[4]) + (ft6 * altData.track[6]);
+  if (incElbows) altMat += (ft2/100*3 * (alt==='conduit'? 18.58 : 35)) + (ft4/100*3 * (alt==='conduit'? 23 : 42)) + (ft6/100*3 * (alt==='conduit'? 28 : 50));
+  if (alt === 'conduit' && incElbows) altMat += (ft2 * 0.66) + (ft4 * 0.90) + (ft6 * 1.20); // flex / hub
+  if (incSupports) altMat += (ft2/altData.span[2] * altData.support[2] * altData.span[2]) + (ft4/altData.span[4] * altData.support[4] * altData.span[4]) + (ft6/altData.span[6] * altData.support[6] * altData.span[6]);
+
+  const altInstallHrs = (ft2 * altData.labor[2]) + (ft4 * altData.labor[4]) + (ft6 * altData.labor[6]);
+  const altSupportHrs = incSupports ? ((ft2/altData.span[2]) + (ft4/altData.span[4]) + (ft6/altData.span[6])) * 0.5 : 0;
+  const altLaborCost = (altInstallHrs + altSupportHrs) * labor;
+  const altTotal = altMat + altLaborCost;
+
+  const savings = altTotal - snTotal;
+  const savingsPct = altTotal > 0 ? (savings / altTotal * 100) : 0;
+  const hrsSaved = (altInstallHrs + altSupportHrs) - (snInstallHrs + snSupportHrs);
+  const laborSavings = hrsSaved * labor;
+
+  // Schedule compression
+  const daysSaved = hrsSaved / (crew * hrsDay);
+  const revenueValue = revenue > 0 ? daysSaved * revenue : 0;
+
+  // Structural dead load (lbs/ft: conduit=5, snaptrack=2)
+  const deadLoadReduction = totalFt * 3; // 3 lbs per foot saved
+
+  // Ground wire elimination (separate callout)
+  const egcMaterialSaved = totalFt * 0.45; // $0.45/ft copper EGC
+  const egcLaborSaved = (totalFt / 1000) * 8 * labor; // 8 hrs per 1000 LF
+  const egcTotalSaved = egcMaterialSaved + egcLaborSaved;
+
+  // Lifecycle savings (10 years) — scaled per 1,000 LF
+  const scaleFactor = totalFt / 1000;
+  const lifecycleMaint = scaleFactor * 10 * (2000 - 200); // Annual corrosion inspection
+  const lifecycleMods = scaleFactor * 3 * (15000 - 4000); // 3 modifications over 10 years
+  const lifecycleCable = scaleFactor * 1 * (8000 - 3000); // 1 cable replacement event
+  const lifecycleAdditions = scaleFactor * 2 * (6000 - 2000); // 2 cable addition events
+  const lifecycleTotal = lifecycleMaint + lifecycleMods + lifecycleCable + lifecycleAdditions;
+
+  // Bar chart uses full alternative cost (including EGC) for accurate visual
+  const altTotalWithEGC = altTotal + egcTotalSaved;
+  const snBarW = Math.round((snTotal / Math.max(snTotal, altTotalWithEGC)) * 100);
+  const altBarW = Math.round((altTotalWithEGC / Math.max(snTotal, altTotalWithEGC)) * 100);
+  const snCpf = totalFt > 0 ? snTotal / totalFt : 0;
+  const altCpf = totalFt > 0 ? altTotal / totalFt : 0;
+
+  document.getElementById('calc-results').innerHTML = `
+    <div class="results-area">
+      <div class="savings-hero">
+        <div class="savings-main">
+          <div class="eyebrow">Man-Hours Saved with Snap Track vs. ${altLabel}</div>
+          <div class="savings-amount">${Math.round(hrsSaved).toLocaleString()}</div>
+          <div class="savings-pct">Worth ${fmt(laborSavings)} in labor costs @ ${fmt(labor)}/hr</div>
+          
+          <button class="labor-expand-btn" onclick="toggleLaborDetail(event)">
+            <span>Show Labor Breakdown</span>
+            <span class="arrow">▼</span>
+          </button>
+          
+          <div class="labor-detail" id="labor-detail">
+            <div class="labor-detail-inner">
+              ${tasks.map(task => {
+                const hrsSavedTask = ((task.alt - task.snaptrack) / 1000) * totalFt;
+                return `
+                  <div class="task-row">
+                    <span class="task-name">${task.name}</span>
+                    <span class="task-hrs">${Math.round(hrsSavedTask)} hrs saved</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="savings-stats">
+          <div class="stat-item">
+            <div class="stat-value">${fmt(savings)}</div>
+            <div class="stat-label">Total Cost<br>Savings</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${savingsPct.toFixed(1)}%</div>
+            <div class="stat-label">Cost<br>Reduction</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${(snCpf).toFixed(2)}</div>
+            <div class="stat-label">Snap Track<br>$/ft</div>
+          </div>
+        </div>
+      </div>
+
+      ${daysSaved > 0 ? `
+      <div class="schedule-card">
+        <div class="title">⏱️ Schedule Compression</div>
+        <div class="value">${daysSaved.toFixed(1)} Days Faster</div>
+        <div class="sub">Based on ${crew}-person crew working ${hrsDay} hrs/day</div>
+        ${revenueValue > 0 ? `<div class="sub" style="margin-top:4px; color:var(--teal-dark); font-weight:600;">Early Revenue Opportunity: ${fmt(revenueValue)}</div>` : ''}
+      </div>
+      ` : ''}
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Cost Breakdown</div>
+        <div class="table-scroll">
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th>Snap Track</th>
+              <th>${altLabel}</th>
+              <th>Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Material Cost</td>
+              <td>${fmt(snMat)}</td>
+              <td>${fmt(altMat)}</td>
+              <td class="savings-cell">${fmt(altMat - snMat)}</td>
+            </tr>
+            <tr>
+              <td>Installation Labor</td>
+              <td>${fmt(snInstallHrs * labor)}</td>
+              <td>${fmt(altInstallHrs * labor)}</td>
+              <td class="savings-cell">${fmt((altInstallHrs - snInstallHrs) * labor)}</td>
+            </tr>
+            <tr>
+              <td>Support Labor</td>
+              <td>${fmt(snSupportHrs * labor)}</td>
+              <td>${fmt(altSupportHrs * labor)}</td>
+              <td class="savings-cell">${fmt((altSupportHrs - snSupportHrs) * labor)}</td>
+            </tr>
+            <tr>
+              <td>Ground Wire (EGC)</td>
+              <td>${fmt(0)}</td>
+              <td>${fmt(egcMaterialSaved + egcLaborSaved)}</td>
+              <td class="savings-cell">${fmt(egcTotalSaved)}</td>
+            </tr>
+            <tr class="total-row">
+              <td>TOTAL INSTALLED COST</td>
+              <td>${fmt(snTotal)}</td>
+              <td>${fmt(altTotal + egcTotalSaved)}</td>
+              <td class="savings-cell">${fmt(savings + egcTotalSaved)}</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="structural-note">
+          <strong>🏗️ Structural Benefit:</strong> Snap Track reduces dead load by ${Math.round(deadLoadReduction).toLocaleString()} lbs (${(deadLoadReduction/2000).toFixed(1)} tons) — reducing support steel requirements and seismic base shear. Consult structural engineer for project-specific savings.
+        </div>
+
+        <div class="bar-compare" style="margin-top:20px;">
+          <div class="bar-item">
+            <div class="bar-label">Snap Track</div>
+            <div class="bar-amount">${fmt(snTotal)}</div>
+            <div class="bar-track">
+              <div class="bar-fill snap" style="width:${snBarW}%"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">${altLabel}</div>
+            <div class="bar-amount">${fmt(altTotal + egcTotalSaved)}</div>
+            <div class="bar-track">
+              <div class="bar-fill alt" style="width:${altBarW}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${incLifecycle ? `
+      <div class="lifecycle-card">
+        <div class="title">🔄 10-Year Lifecycle Value</div>
+        <div class="lifecycle-item">
+          <span class="lifecycle-label">Annual maintenance savings</span>
+          <span class="lifecycle-value">${fmt(lifecycleMaint / 10)}/yr</span>
+        </div>
+        <div class="lifecycle-item">
+          <span class="lifecycle-label">Future modifications (3 events)</span>
+          <span class="lifecycle-value">${fmt(lifecycleMods)}</span>
+        </div>
+        <div class="lifecycle-item">
+          <span class="lifecycle-label">Cable additions/expansions (2 events)</span>
+          <span class="lifecycle-value">${fmt(lifecycleAdditions)}</span>
+        </div>
+        <div class="lifecycle-item">
+          <span class="lifecycle-label">Cable replacement advantage</span>
+          <span class="lifecycle-value">${fmt(lifecycleCable)}</span>
+        </div>
+        <div class="lifecycle-item lifecycle-total">
+          <span class="lifecycle-label">Total 10-Year Lifecycle Savings</span>
+          <span class="lifecycle-value">${fmt(lifecycleTotal)}</span>
+        </div>
+      </div>
+      ` : ''}
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Cost Per Linear Foot</div>
+        <div class="cpf-row">
+          <span class="cpf-label">Snap Track (all-in)</span>
+          <span class="cpf-value" style="color:var(--teal)">${fmt(snCpf)}/ft</span>
+        </div>
+        <div class="cpf-row">
+          <span class="cpf-label">${altLabel} (all-in w/ EGC)</span>
+          <span class="cpf-value" style="color:var(--amber)">${fmt((altTotal + egcTotalSaved) / totalFt)}/ft</span>
+        </div>
+        <div class="cpf-row">
+          <span class="cpf-label">You save per foot</span>
+          <span class="cpf-value" style="color:var(--green); font-weight:700;">${fmt(((altTotal + egcTotalSaved) / totalFt) - snCpf)}/ft</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Run calculator on load with default values
+runCalc();
+
+// Toggle labor detail expansion
+function toggleLaborDetail(event) {
+  event.preventDefault();
+  const btn = event.currentTarget;
+  const detail = document.getElementById('labor-detail');
+  btn.classList.toggle('open');
+  detail.classList.toggle('open');
+}
+</script>
+</body>
+</html>
